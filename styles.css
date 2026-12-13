@@ -795,6 +795,15 @@ nav {
   background-color: var(--accent);
 }
 
+.tech-stack-desc {
+  max-width: 680px;
+  margin: 0 auto var(--spacing-md);
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1.7;
+  text-align: center;
+}
+
 .tech-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -804,21 +813,23 @@ nav {
 .tech-item {
   background-color: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: var(--border-radius);
+  border-radius: 0;
   padding: 1.5rem 1rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  transition: var(--transition);
+  transition: transform 0.06s ease, box-shadow 0.06s ease, border-color 0.2s ease;
   cursor: default;
+  box-shadow: 0 4px 0 rgba(255, 255, 255, 0.09);
 }
 
 .tech-item:hover {
-  transform: translateY(-5px);
+  transform: translateY(4px);
   border-color: var(--accent);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 0 0 rgba(255, 255, 255, 0),
+    inset 0 2px 6px rgba(0, 0, 0, 0.4), inset 0 0 0 999px rgba(0, 0, 0, 0.08);
 }
 
 .tech-icon {
@@ -829,7 +840,6 @@ nav {
 }
 
 .tech-item:hover .tech-icon {
-  transform: scale(1.1);
   color: var(--accent-light);
 }
 
@@ -984,7 +994,7 @@ nav {
   padding: 1rem 1.5rem;
   background-color: var(--bg-card);
   backdrop-filter: blur(10px);
-  border-radius: var(--border-radius);
+  border-radius: 0;
   transition: var(--transition);
   border: 1px solid var(--border-color);
   min-height: 60px;
