@@ -161,7 +161,7 @@ function resetAnimations() {
 }
 
 (function () {
-  const images = document.querySelectorAll('.hero img, header img, .graffiti-img');
+  const images = document.querySelectorAll('.hero img, header img');
   let loadedImages = 0;
   let hasLoaded = false;
 
