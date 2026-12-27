@@ -799,7 +799,7 @@ nav {
   max-width: 680px;
   margin: 0 auto var(--spacing-md);
   color: var(--text-secondary);
-  font-size: 1rem;
+  font-size: 1.2rem;
   line-height: 1.7;
   text-align: center;
 }
@@ -1090,6 +1090,18 @@ footer {
   justify-content: flex-start;
   flex: 1;
   margin-left: 0;
+}
+
+.footer-made-yang {
+  display: none;
+}
+
+:root[data-mode="yang"] .footer-made-yin {
+  display: none;
+}
+
+:root[data-mode="yang"] .footer-made-yang {
+  display: inline;
 }
 
 .footer-right {

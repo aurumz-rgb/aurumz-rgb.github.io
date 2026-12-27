@@ -79,7 +79,7 @@ let carLoopTimer;
 function carDuration() {
   const isMobile = window.innerWidth <= 992;
   if (document.documentElement.dataset.mode === 'yang') {
-    return isMobile ? '4.5s' : '7s'; // the deer takes it easy
+    return isMobile ? '4.7s' : '7.4s'; // the deer takes it easy
   }
   return isMobile ? '3s' : '5s';
 }
