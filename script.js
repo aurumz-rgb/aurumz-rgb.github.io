@@ -919,23 +919,71 @@ setupScrollFade();
   }
 
   function minGap(a, b) {
-    return (a.spec.size + b.spec.size) * 0.5 + 10;
+    return (a.spec.size + b.spec.size) * 0.5 + 12;
+  }
+
+  function ballRadius(ball) {
+    if (ball.spec.className === 'footer-ball-circle') return ball.spec.size / 2;
+    if (ball.spec.className === 'footer-ball-square') return ball.spec.size * 0.71;
+    return ball.spec.size * 0.67;
+  }
+
+  function positionAt(ball, progress) {
+    const segs = ball.segments;
+    if (!segs.length) return [0, 0];
+    const dist = progress * ball.total;
+    let seg = segs[segs.length - 1];
+    for (let i = 0; i < segs.length; i++) {
+      if (dist <= segs[i].start + segs[i].len || i === segs.length - 1) {
+        seg = segs[i];
+        break;
+      }
+    }
+    const t = seg.len ? Math.max(0, Math.min(1, (dist - seg.start) / seg.len)) : 0;
+    return [seg.x + seg.dx * t, seg.y + seg.dy * t];
+  }
+
+  function resolvePair(a, b, needCells) {
+    const pa = positionAt(a, a.progress);
+    const pb = positionAt(b, b.progress);
+    const dist = Math.hypot(pa[0] - pb[0], pa[1] - pb[1]);
+    if (dist >= needCells) return false;
+    const deficit = needCells - dist;
+    const pushA = (deficit * 0.7) / Math.max(1, a.total);
+    const pushB = (deficit * 0.7) / Math.max(1, b.total);
+    if (a.progress > 0) a.progress = Math.max(0, a.progress - pushA);
+    if (b.progress < 1) b.progress = Math.min(1, b.progress + pushB);
+    if (a.progress === 0 && b.progress === 1) return false;
+    return true;
   }
 
   function separateBalls() {
-    const active = balls.slice().sort(function (a, b) { return a.progress - b.progress; });
-    for (let i = 1; i < active.length; i++) {
-      const behind = active[i - 1];
-      const ahead = active[i];
-      const gap = minGap(behind, ahead) / Math.min(behind.total, ahead.total);
-      if (ahead.progress - behind.progress < gap) {
-        const push = gap - (ahead.progress - behind.progress);
-        if (behind.progress > 0) behind.progress = Math.max(0, behind.progress - push);
-        else ahead.progress = Math.min(1, ahead.progress + push);
+    for (let pass = 0; pass < 4; pass++) {
+      let changed = false;
+      const order = balls.slice().sort(function (a, b) { return a.progress - b.progress; });
+      for (let i = 1; i < order.length; i++) {
+        const behind = order[i - 1];
+        const ahead = order[i];
+        const gap = minGap(behind, ahead) / Math.min(behind.total, ahead.total);
         if (ahead.progress - behind.progress < gap) {
-          behind.progress = Math.max(0, ahead.progress - gap);
+          const push = gap - (ahead.progress - behind.progress);
+          if (behind.progress > 0) behind.progress = Math.max(0, behind.progress - push);
+          else ahead.progress = Math.min(1, ahead.progress + push);
+          if (ahead.progress - behind.progress < gap) {
+            behind.progress = Math.max(0, ahead.progress - gap);
+          }
+          changed = true;
         }
       }
+      for (let i = 0; i < order.length; i++) {
+        for (let j = i + 1; j < order.length; j++) {
+          const a = order[i];
+          const b = order[j];
+          const need = ballRadius(a) + ballRadius(b) + 8;
+          if (resolvePair(a, b, need)) changed = true;
+        }
+      }
+      if (!changed) break;
     }
   }
 
