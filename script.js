@@ -685,3 +685,426 @@ function setupScrollFade() {
 }
 
 setupScrollFade();
+
+(function () {
+  const footer = document.querySelector('footer');
+  if (!footer) return;
+
+  const routes = {
+    504: [[0, 17], [37, 17], [37, 27], [69, 27], [69, 15], [101, 15], [101, 27], [145, 27], [145, 21], [189, 21], [189, 9], [221, 9], [221, 27], [253, 27], [253, 21], [297, 21], [297, 32], [329, 32], [329, 21], [369, 21], [369, 9], [417, 9], [417, 3], [475, 3], [475, 17], [504, 17]],
+    240: [[0, 17], [33, 17], [33, 3], [65, 3], [65, 21], [99, 21], [99, 15], [135, 15], [135, 32], [169, 32], [169, 27], [211, 27], [211, 17], [240, 17]]
+  };
+
+  const extendedRoutes = {};
+  Object.keys(routes).forEach(function (key) {
+    const pts = routes[key];
+    const pad = 24;
+    extendedRoutes[key] = [[-pad, pts[0][1]]].concat(pts, [[parseInt(key, 10) + pad, pts[pts.length - 1][1]]]);
+  });
+
+  const specs = [
+    { className: 'footer-ball-square', rollScale: 1, baseSpeed: 13, viewBox: '0 0 13 13', size: 13, offset: 6.2, hopHeight: 7.0, phase: 0, startHop: 0.0, turn: 90, roll: 'tumble', base: 'M1 0h11v1h-11zM0 1h13v1h-13zM0 2h13v1h-13zM0 3h13v1h-13zM0 4h13v1h-13zM0 5h13v1h-13zM0 6h13v1h-13zM0 7h13v1h-13zM0 8h13v1h-13zM0 9h13v1h-13zM0 10h13v1h-13zM0 11h13v1h-13zM1 12h11v1h-11z', shade: 'M12 1h1v1h-1zM12 2h1v1h-1zM12 3h1v1h-1zM12 4h1v1h-1zM12 5h1v1h-1zM12 6h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM8 8h1v1h-1zM10 8h3v1h-3zM9 9h1v1h-1zM12 9h1v1h-1zM3 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM2 11h1v1h-1zM9 11h1v1h-1zM12 11h1v1h-1zM1 12h11v1h-11z', light: 'M1 0h11v1h-11zM0 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM0 3h1v1h-1zM2 3h2v1h-2zM0 4h1v1h-1zM2 4h1v1h-1zM5 4h1v1h-1zM0 5h2v1h-2zM0 6h2v1h-2zM0 7h1v1h-1zM0 8h1v1h-1zM0 9h1v1h-1zM0 10h1v1h-1zM0 11h1v1h-1z' },
+    { className: 'footer-ball-circle', rollScale: 1, baseSpeed: 13, viewBox: '0 0 15 15', size: 14, offset: 6.3, hopHeight: 12.0, phase: 0.34, startHop: 10.5, turn: 0, roll: 'spin', base: 'M5 0h5v1h-5zM3 1h9v1h-9zM2 2h11v1h-11zM1 3h13v1h-13zM1 4h13v1h-13zM0 5h15v1h-15zM0 6h15v1h-15zM0 7h15v1h-15zM0 8h15v1h-15zM0 9h15v1h-15zM1 10h13v1h-13zM1 11h13v1h-13zM2 12h11v1h-11zM3 13h9v1h-9zM5 14h5v1h-5z', shade: 'M13 4h1v1h-1zM14 5h1v1h-1zM14 6h1v1h-1zM14 7h1v1h-1zM14 8h1v1h-1zM14 9h1v1h-1zM13 10h1v1h-1zM13 11h1v1h-1zM12 12h1v1h-1zM4 13h1v1h-1zM10 13h2v1h-2zM5 14h5v1h-5z', light: 'M5 0h4v1h-4zM3 1h2v1h-2zM2 2h1v1h-1zM4 2h1v1h-1zM1 3h1v1h-1zM4 3h2v1h-2zM1 4h1v1h-1zM3 4h4v1h-4zM0 5h1v1h-1zM0 6h1v1h-1zM0 7h1v1h-1zM0 8h1v1h-1z' },
+    { className: 'footer-ball-triangle', rollScale: 1.2, baseSpeed: 10.5, viewBox: '0 0 15 15', size: 15, offset: 7.2, hopHeight: 6.4, phase: 0.67, startHop: 1.96, turn: 120, roll: 'tumble', base: 'M7 1h1v1h-1zM6 2h3v1h-3zM6 3h3v1h-3zM5 4h5v1h-5zM5 5h5v1h-5zM4 6h7v1h-7zM4 7h7v1h-7zM3 8h9v1h-9zM3 9h9v1h-9zM2 10h11v1h-11zM1 11h13v1h-13zM1 12h13v1h-13zM0 13h15v1h-15z', shade: 'M8 2h1v1h-1zM8 3h1v1h-1zM8 4h2v1h-2zM8 5h2v1h-2zM8 6h3v1h-3zM9 7h2v1h-2zM9 8h3v1h-3zM9 9h3v1h-3zM9 10h4v1h-4zM9 11h5v1h-5zM9 12h5v1h-5zM4 13h11v1h-11z', light: 'M6 2h2v1h-2zM6 3h1v1h-1zM5 4h2v1h-2zM5 5h2v1h-2zM4 6h3v1h-3zM4 7h2v1h-2zM3 8h3v1h-3zM3 9h3v1h-3zM2 10h4v1h-4zM2 11h4v1h-4z' }
+  ];
+
+  const palette = { yin: '#FF9B45', yang: '#f26c5d' };
+  const mobileQuery = window.matchMedia('(max-width: 640px)');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const balls = specs.map(function (spec) {
+    const el = document.createElement('div');
+    el.className = 'footer-ball ' + spec.className;
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<svg viewBox="' + spec.viewBox + '" aria-hidden="true"><path class="ball-base" d="' + spec.base +
+      '"/><path class="ball-shade" d="' + spec.shade + '"/><path class="ball-light" d="' + spec.light + '"/></svg>';
+    footer.appendChild(el);
+    return {
+      el: el,
+      svg: el.querySelector('svg'),
+      spec: spec,
+      segments: [],
+      total: 0,
+      routeWidth: 504,
+      cell: 3,
+      progress: 0,
+      travel: 0,
+      centerX: 0,
+      marginX: spec.size * 0.8 + 1,
+      insetStart: 0,
+      insetEnd: 0,
+      speed: 13,
+      hop: spec.startHop,
+      hopVel: 0,
+      bounceScale: 1,
+      squash: 0
+    };
+  });
+
+  function assignColors() {
+    const mode = document.documentElement.dataset.mode === 'yang' ? 'yang' : 'yin';
+    const other = mode === 'yang' ? 'yin' : 'yang';
+    balls.forEach(function (ball, i) {
+      ball.el.style.setProperty('--ball-color', i === 1 ? palette[mode] : palette[other]);
+    });
+  }
+
+  function shapeSupport(spec, angle, ux, uy) {
+    if (spec.className === 'footer-ball-circle') return spec.size / 2;
+    const rad = angle * Math.PI / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    let pts;
+    if (spec.className === 'footer-ball-square') {
+      const a = spec.size / 2;
+      pts = [[-a, -a], [a, -a], [a, a], [-a, a]];
+    } else {
+      const hw = spec.size / 2;
+      const hh = 6.5;
+      pts = [[0, -hh], [-hw, hh], [hw, hh]];
+    }
+    let max = -Infinity;
+    for (let i = 0; i < pts.length; i++) {
+      const x = pts[i][0];
+      const y = pts[i][1];
+      const rx = x * cos - y * sin;
+      const ry = x * sin + y * cos;
+      const proj = rx * ux + ry * uy;
+      if (proj > max) max = proj;
+    }
+    return max;
+  }
+
+  function shapeAngle(ball) {
+    if (ball.spec.roll === 'tumble') {
+      const step = ball.travel / (ball.spec.size * 0.95 * (ball.spec.rollScale || 1));
+      const whole = Math.floor(step);
+      let flip = (step - whole) / 0.55;
+      if (flip > 1) flip = 1;
+      const eased = flip * flip * (3 - 2 * flip);
+      return (whole + eased) * ball.spec.turn;
+    }
+    return ball.travel * 180 / (Math.PI * (ball.spec.size / 2));
+  }
+
+  function offsetRoute(points, spec, angle, insetStart, insetEnd) {
+    const raw = [];
+    for (let i = 1; i < points.length; i++) {
+      const dx = points[i][0] - points[i - 1][0];
+      const dy = points[i][1] - points[i - 1][1];
+      const len = Math.hypot(dx, dy);
+      raw.push({ ux: dx / len, uy: dy / len, nx: dy / len, ny: -dx / len });
+    }
+    const ds = raw.map(function (seg) {
+      const support = shapeSupport(spec, angle, -seg.nx, -seg.ny);
+      return 1 + support - 0.25;
+    });
+    const offset = [];
+    const first = raw[0];
+    offset.push([
+      points[0][0] + first.ux * insetStart + first.nx * ds[0],
+      points[0][1] + first.uy * insetStart + first.ny * ds[0]
+    ]);
+    for (let i = 1; i < raw.length; i++) {
+      const prev = raw[i - 1];
+      const next = raw[i];
+      const dot = prev.ux * next.ux + prev.uy * next.uy;
+      if (dot > 0.99) {
+        offset.push([
+          points[i][0] + prev.nx * ds[i - 1],
+          points[i][1] + prev.ny * ds[i - 1]
+        ]);
+      } else {
+        offset.push([
+          points[i][0] + prev.nx * ds[i - 1] + next.nx * ds[i],
+          points[i][1] + prev.ny * ds[i - 1] + next.ny * ds[i]
+        ]);
+      }
+    }
+    const lastIdx = raw.length - 1;
+    const last = raw[lastIdx];
+    const end = points[points.length - 1];
+    offset.push([
+      end[0] - last.ux * insetEnd + last.nx * ds[lastIdx],
+      end[1] - last.uy * insetEnd + last.ny * ds[lastIdx]
+    ]);
+    return offset;
+  }
+
+  function buildSegments(points) {
+    const segments = [];
+    let total = 0;
+    for (let i = 1; i < points.length; i++) {
+      const dx = points[i][0] - points[i - 1][0];
+      const dy = points[i][1] - points[i - 1][1];
+      const len = Math.hypot(dx, dy);
+      segments.push({
+        x: points[i - 1][0],
+        y: points[i - 1][1],
+        dx: dx,
+        dy: dy,
+        len: len,
+        start: total,
+        slope: len ? dy / len : 0
+      });
+      total += len;
+    }
+    return { segments: segments, total: total };
+  }
+
+  function launchVelocity(ball, hop) {
+    const rest = Math.max(0, ball.spec.hopHeight - hop);
+    return Math.sqrt(2 * 110 * rest);
+  }
+
+  function updateGeometry(ball) {
+    const angle = shapeAngle(ball);
+    const built = buildSegments(offsetRoute(extendedRoutes[ball.routeWidth], ball.spec, angle, 0, 0));
+    ball.segments = built.segments;
+    ball.total = built.total;
+  }
+
+  function placeBall(ball) {
+    const segs = ball.segments;
+    if (!segs.length) return;
+    const dist = ball.progress * ball.total;
+    let seg = segs[segs.length - 1];
+    for (let i = 0; i < segs.length; i++) {
+      if (dist <= segs[i].start + segs[i].len || i === segs.length - 1) {
+        seg = segs[i];
+        break;
+      }
+    }
+    const t = seg.len ? Math.max(0, Math.min(1, (dist - seg.start) / seg.len)) : 0;
+    const gx = seg.x + seg.dx * t;
+    const gy = seg.y + seg.dy * t;
+    ball.centerX = gx;
+    const half = ball.cell * ball.spec.size / 2;
+    const angle = shapeAngle(ball);
+    ball.el.style.transform = 'translate(' + (gx * ball.cell - half).toFixed(1) + 'px, ' +
+      (gy * ball.cell - half - ball.hop * ball.cell).toFixed(1) + 'px) rotate(' + angle.toFixed(1) + 'deg)';
+    let sx = 1;
+    let sy = 1;
+    if (ball.squash > 0) {
+      const k = Math.min(1, ball.squash / 0.16);
+      sx = 1 + 0.15 * k;
+      sy = 1 - 0.15 * k;
+    } else {
+      const stretch = Math.min(0.05, Math.abs(ball.hopVel) * 0.0015);
+      sy = 1 + stretch;
+      sx = 1 - stretch * 0.5;
+    }
+    ball.svg.style.transform = 'scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ')';
+    ball.el.style.opacity = '1';
+  }
+
+  function layoutBall(ball) {
+    const width = mobileQuery.matches ? 240 : 504;
+    ball.routeWidth = width;
+    ball.cell = footer.clientWidth / width;
+    ball.el.style.width = (ball.cell * ball.spec.size) + 'px';
+    ball.el.style.height = (ball.cell * ball.spec.size) + 'px';
+    const built = buildSegments(offsetRoute(extendedRoutes[width], ball.spec, 0, 0, 0));
+    ball.travel = ball.progress * built.total;
+    updateGeometry(ball);
+    placeBall(ball);
+  }
+
+  function currentSlope(ball) {
+    const dist = ball.progress * ball.total;
+    for (let i = 0; i < ball.segments.length; i++) {
+      if (dist <= ball.segments[i].start + ball.segments[i].len) return ball.segments[i].slope;
+    }
+    return 0;
+  }
+
+  function minGap(a, b) {
+    return (a.spec.size + b.spec.size) * 0.5 + 10;
+  }
+
+  function separateBalls() {
+    const active = balls.slice().sort(function (a, b) { return a.progress - b.progress; });
+    for (let i = 1; i < active.length; i++) {
+      const behind = active[i - 1];
+      const ahead = active[i];
+      const gap = minGap(behind, ahead) / Math.min(behind.total, ahead.total);
+      if (ahead.progress - behind.progress < gap) {
+        const push = gap - (ahead.progress - behind.progress);
+        if (behind.progress > 0) behind.progress = Math.max(0, behind.progress - push);
+        else ahead.progress = Math.min(1, ahead.progress + push);
+        if (ahead.progress - behind.progress < gap) {
+          behind.progress = Math.max(0, ahead.progress - gap);
+        }
+      }
+    }
+  }
+
+  let lastTime = 0;
+  let frameId = null;
+  let visible = false;
+
+  function frame(now) {
+    if (!visible) return;
+    if (!lastTime) lastTime = now;
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+
+    for (let i = 0; i < balls.length; i++) {
+      const ball = balls[i];
+      if (ball.squash > 0) ball.squash = Math.max(0, ball.squash - dt);
+      const slope = currentSlope(ball);
+      const baseSpeed = ball.spec.baseSpeed * ball.speedFactor;
+      ball.speed += slope * 17 * dt * ball.speedFactor;
+      ball.speed += (baseSpeed - ball.speed) * 0.09 * dt;
+      if (ball.speed < 4.5) ball.speed = 4.5;
+      else if (ball.speed > 24) ball.speed = 24;
+      const step = ball.speed * dt;
+      ball.travel += step;
+      ball.progress += step / ball.total;
+
+      const inZone = ball.centerX > ball.marginX && ball.centerX < ball.routeWidth - ball.marginX;
+      if (inZone) {
+        if (ball.hop === 0 && ball.hopVel === 0) {
+          ball.hopVel = launchVelocity(ball, 0) * ball.bounceScale;
+        }
+        ball.hopVel -= 110 * dt;
+        ball.hop += ball.hopVel * dt;
+        if (ball.hop <= 0) {
+          const impact = Math.abs(ball.hopVel);
+          ball.hop = 0;
+          ball.bounceScale = 0.95 + Math.random() * 0.1;
+          ball.hopVel = launchVelocity(ball, 0) * ball.bounceScale;
+          if (impact > 8) ball.squash = 0.16;
+        }
+      } else if (ball.hop > 0) {
+        ball.hopVel -= 220 * dt;
+        ball.hop += ball.hopVel * dt;
+        if (ball.hop <= 0) {
+          ball.hop = 0;
+          ball.hopVel = 0;
+        }
+      } else {
+        ball.hop = 0;
+        ball.hopVel = 0;
+      }
+
+      if (ball.progress >= 1) {
+        ball.progress -= 1;
+        ball.travel = ball.progress * ball.total;
+        ball.speedFactor = 0.9 + Math.random() * 0.2;
+        ball.speed = ball.spec.baseSpeed * ball.speedFactor;
+        ball.hop = 0;
+        ball.bounceScale = 1;
+        ball.hopVel = 0;
+        ball.squash = 0;
+      }
+    }
+
+    for (let i = 0; i < balls.length; i++) updateGeometry(balls[i]);
+    separateBalls();
+    for (let i = 0; i < balls.length; i++) placeBall(balls[i]);
+    frameId = requestAnimationFrame(frame);
+  }
+
+  function start() {
+    if (frameId || reduceMotion.matches) return;
+    lastTime = 0;
+    frameId = requestAnimationFrame(frame);
+  }
+
+  function stop() {
+    if (frameId) {
+      cancelAnimationFrame(frameId);
+      frameId = null;
+    }
+  }
+
+  const initialPhases = [0.08, 0.41, 0.74].map(function (v) {
+    return Math.max(0.02, Math.min(0.96, v + (Math.random() - 0.5) * 0.14));
+  });
+  for (let i = initialPhases.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = initialPhases[i];
+    initialPhases[i] = initialPhases[j];
+    initialPhases[j] = t;
+  }
+  balls.forEach(function (ball, i) {
+    ball.progress = initialPhases[i];
+    ball.speedFactor = 0.94 + Math.random() * 0.12;
+    ball.speed = ball.spec.baseSpeed * ball.speedFactor;
+    ball.hopVel = launchVelocity(ball, ball.hop);
+  });
+  balls.forEach(layoutBall);
+  assignColors();
+
+  new MutationObserver(assignColors).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-mode']
+  });
+
+  if (reduceMotion.matches) {
+    balls.forEach(function (ball) { ball.el.style.display = 'none'; });
+    return;
+  }
+
+  const footerObserver = new IntersectionObserver(function (entries) {
+    visible = entries[0].isIntersecting;
+    if (visible) start();
+    else stop();
+  }, { rootMargin: '120px' });
+
+  footerObserver.observe(footer);
+  window.addEventListener('resize', function () {
+    balls.forEach(layoutBall);
+  });
+})();
+
+(function () {
+  const target = document.querySelector('.footer-commit-time');
+  if (!target) return;
+  const api = 'https://api.github.com/search/commits?q=author:aurumz-rgb&sort=committer-date&order=desc&per_page=1';
+  const cacheKey = 'latestProfileCommit';
+  let cached = null;
+  try {
+    cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+  } catch (e) {
+    cached = null;
+  }
+
+  function formatDate(iso) {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleString(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  if (cached && cached.text) {
+    target.textContent = cached.text;
+    if (Date.now() - cached.ts < 300000) return;
+  }
+
+  fetch(api, { headers: { Accept: 'application/vnd.github+json' } })
+    .then(function (res) {
+      if (!res.ok) throw new Error('request failed');
+      return res.json();
+    })
+    .then(function (data) {
+      const items = data && data.items;
+      if (!Array.isArray(items) || !items.length) return;
+      const commit = items[0].commit || {};
+      const iso = commit.committer ? commit.committer.date : commit.author && commit.author.date;
+      const text = formatDate(iso);
+      if (!text) return;
+      target.textContent = text;
+      try {
+        localStorage.setItem(cacheKey, JSON.stringify({ text: text, ts: Date.now() }));
+      } catch (e) {
+      }
+    })
+    .catch(function () {});
+})();
